@@ -72,5 +72,5 @@ database migration tool or automated test suite yet.
 
 ## How AI was used
 
-The application under test was built with AI assistance. The test design, test cases and test
-automation are my own work.
+The application under test and its documentation were built with AI assistance. The test design,
+test cases and test automation are my own work.

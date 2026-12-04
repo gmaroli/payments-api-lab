@@ -55,5 +55,5 @@ Test folders: manual/, postman/, api-tests/, contract/. No secrets in the repo.
 - For each tool: why we use it, whether it is common in industry, what a company might use instead
 - Ask before installing anything, creating a repo, pushing or publishing
 - Be honest publicly: not production scale, what is not covered, built with AI help
-- Public AI wording: the application under test was built with AI assistance; test design, test cases
+- Public AI wording: the application under test and its docs were built with AI assistance; test design, test cases
   and automation are my own work. Keep it true: explain and review, but do not write my tests
