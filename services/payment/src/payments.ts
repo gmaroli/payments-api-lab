@@ -1,0 +1,74 @@
+import type { FastifyInstance } from 'fastify';
+import { currencies } from './config.js';
+import { pool } from './db.js';
+import { ApiError } from './errors.js';
+
+type NewPayment = { amount: number; currency: string; reference?: string };
+
+type PaymentRow = {
+  id: string;
+  amount: string; // pg returns bigint as text
+  currency: string;
+  reference: string | null;
+  status: string;
+  created_at: Date;
+};
+
+const createSchema = {
+  body: {
+    type: 'object',
+    required: ['amount', 'currency'],
+    additionalProperties: false,
+    properties: {
+      amount: { type: 'integer', minimum: 1 },
+      currency: { type: 'string', enum: Object.keys(currencies) },
+      reference: { type: 'string', minLength: 1, maxLength: 50 },
+    },
+  },
+};
+
+const getSchema = {
+  params: {
+    type: 'object',
+    properties: { id: { type: 'string', format: 'uuid' } },
+  },
+};
+
+function toResponse(row: PaymentRow) {
+  return {
+    id: row.id,
+    amount: Number(row.amount),
+    currency: row.currency,
+    // null if the currency was later removed from the config file
+    currencyDecimals: currencies[row.currency]?.decimals ?? null,
+    reference: row.reference,
+    status: row.status,
+    createdAt: row.created_at.toISOString(),
+  };
+}
+
+export function registerPaymentRoutes(app: FastifyInstance): void {
+  app.post<{ Body: NewPayment }>('/v1/payments', { schema: createSchema }, async (request, reply) => {
+    const { amount, currency, reference } = request.body;
+
+    // The limit depends on the currency, so it is checked here and not in the schema.
+    const { maxAmount } = currencies[currency];
+    if (amount > maxAmount) {
+      throw new ApiError(400, 'VALIDATION_ERROR', 'The request is not valid', [
+        { field: 'amount', message: `must be <= ${maxAmount} for ${currency}` },
+      ]);
+    }
+
+    const { rows } = await pool.query<PaymentRow>(
+      'INSERT INTO payments (amount, currency, reference) VALUES ($1, $2, $3) RETURNING *',
+      [amount, currency, reference ?? null],
+    );
+    return reply.code(201).header('location', `/v1/payments/${rows[0].id}`).send(toResponse(rows[0]));
+  });
+
+  app.get<{ Params: { id: string } }>('/v1/payments/:id', { schema: getSchema }, async (request) => {
+    const { rows } = await pool.query<PaymentRow>('SELECT * FROM payments WHERE id = $1', [request.params.id]);
+    if (rows.length === 0) throw new ApiError(404, 'PAYMENT_NOT_FOUND', 'No payment with that ID');
+    return toResponse(rows[0]);
+  });
+}

@@ -1,0 +1,52 @@
+# Payments API Testing Lab (plan confirmed 4 Dec 2026)
+
+## Goal
+
+I want to learn and demonstrate end-to-end API testing, manual and automated, plus contract testing.
+Small stages, simple explanations, a framework others can easily customise. I will share it on LinkedIn.
+I am an experienced QA engineer and feel weaker in API testing.
+
+## Decisions
+
+- TypeScript, with Playwright Test for automation
+- Runs on my Mac (Apple Silicon) and in GitHub Codespaces, from the same Docker Compose setup
+- Postman tests run in CI (GitHub Actions) with the Postman CLI. No Newman for now
+- Free tools only (I have a Claude Pro subscription)
+- Public repo `payments-api-lab`, separate from my other projects
+
+## Design
+
+Services: API gateway, payment, fraud, notification. REST plus a message queue.
+PostgreSQL per service. Token login and roles, API versioning, OpenAPI, idempotency keys,
+structured logs with trace IDs, consistent errors, timeouts and retries.
+Add services only when a stage needs them.
+
+## Stages
+
+0. Setup (Mac and Codespaces): first payment service with create and get payment.
+   Done when the same request works in both places
+1. Manual API testing and SQL checks
+2. Postman, including running the collection in CI with the Postman CLI
+3. Playwright framework, schema testing, mocking (WireMock)
+4. Contract testing with Pact (REST, then messages). First LinkedIn post
+5. Security (OWASP API Security Top 10)
+6. Events, webhooks, resilience (stop containers with Docker)
+7. Performance (k6), on my own machine or codespace
+8. Test strategy, CI, coverage map, publishing
+
+Later, optional: Kubernetes (kind) with Chaos Mesh, GraphQL, gRPC, AI-assisted testing.
+
+## Customisable
+
+URLs, credentials and environments live in config files. One client file per endpoint.
+Test folders: manual/, postman/, api-tests/, contract/. No secrets in the repo.
+
+## How to work with me
+
+- Do one stage at a time and stop at the end of each for my review
+- Explain in plain English before building
+- Build the services; give me exercises so I write and understand the tests myself
+- Each stage has a "done when" checklist
+- For each tool: why we use it, whether it is common in industry, what a company might use instead
+- Ask before installing anything, creating a repo, pushing or publishing
+- Be honest publicly: not production scale, what is not covered, built with AI help

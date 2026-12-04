@@ -1,0 +1,45 @@
+name: payments-api-lab
+
+services:
+  payment-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run "cp .env.example .env" first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run "cp .env.example .env" first}
+      POSTGRES_DB: ${POSTGRES_DB:?Run "cp .env.example .env" first}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1 avoids reporting healthy during first-time initialisation
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  payment-service:
+    build: ./services/payment
+    environment:
+      PORT: 3000
+      PGHOST: payment-db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      CURRENCIES_FILE: /app/config/currencies.json
+    ports:
+      - "127.0.0.1:${PAYMENT_PORT:-3100}:3000"
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  payment-db-data:

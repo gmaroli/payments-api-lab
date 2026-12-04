@@ -1,0 +1,8 @@
+{
+  "USD": { "decimals": 2, "maxAmount": 100000000 },
+  "EUR": { "decimals": 2, "maxAmount": 100000000 },
+  "GBP": { "decimals": 2, "maxAmount": 100000000 },
+  "INR": { "decimals": 2, "maxAmount": 100000000 },
+  "JPY": { "decimals": 0, "maxAmount": 1000000 },
+  "KWD": { "decimals": 3, "maxAmount": 1000000000 }
+}
