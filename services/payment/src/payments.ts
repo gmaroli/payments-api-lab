@@ -1,13 +1,16 @@
 import type { FastifyInstance } from 'fastify';
-import { currencies } from './config.js';
+import { currencies, feeBasisPoints } from './config.js';
 import { pool } from './db.js';
 import { ApiError } from './errors.js';
+import { calculateFee } from './fee.js';
 
 type NewPayment = { amount: number; currency: string; reference?: string };
 
 type PaymentRow = {
   id: string;
   amount: string; // pg returns bigint as text
+  fee_amount: string;
+  net_amount: string;
   currency: string;
   reference: string | null;
   status: string;
@@ -38,6 +41,8 @@ function toResponse(row: PaymentRow) {
   return {
     id: row.id,
     amount: Number(row.amount),
+    feeAmount: Number(row.fee_amount),
+    netAmount: Number(row.net_amount),
     currency: row.currency,
     // null if the currency was later removed from the config file
     currencyDecimals: currencies[row.currency]?.decimals ?? null,
@@ -59,9 +64,11 @@ export function registerPaymentRoutes(app: FastifyInstance): void {
       ]);
     }
 
+    const fee = calculateFee(amount, feeBasisPoints);
     const { rows } = await pool.query<PaymentRow>(
-      'INSERT INTO payments (amount, currency, reference) VALUES ($1, $2, $3) RETURNING *',
-      [amount, currency, reference ?? null],
+      `INSERT INTO payments (amount, fee_amount, net_amount, currency, reference)
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [amount, fee, amount - fee, currency, reference ?? null],
     );
     return reply.code(201).header('location', `/v1/payments/${rows[0].id}`).send(toResponse(rows[0]));
   });

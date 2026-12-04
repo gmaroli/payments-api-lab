@@ -10,6 +10,7 @@ I am an experienced QA engineer and feel weaker in API testing.
 
 - TypeScript, with Playwright Test for automation
 - Runs on my Mac (Apple Silicon) and in GitHub Codespaces, from the same Docker Compose setup
+- Work locally. Codespaces was proven in Stage 0; check it again only when the test framework is complete
 - Postman tests run in CI (GitHub Actions) with the Postman CLI. No Newman for now
 - Free tools only (I have a Claude Pro subscription)
 - Public repo `payments-api-lab`, separate from my other projects
@@ -20,6 +21,9 @@ Services: API gateway, payment, fraud, notification. REST plus a message queue.
 PostgreSQL per service. Token login and roles, API versioning, OpenAPI, idempotency keys,
 structured logs with trace IDs, consistent errors, timeouts and retries.
 Add services only when a stage needs them.
+
+Data for SQL practice, both in the payments database: a `refunds` table in a short step after Stage 1,
+and a `customers` table in Stage 5, together with login.
 
 ## Stages
 
@@ -34,7 +38,8 @@ Add services only when a stage needs them.
 7. Performance (k6), on my own machine or codespace
 8. Test strategy, CI, coverage map, publishing
 
-Later, optional: Kubernetes (kind) with Chaos Mesh, GraphQL, gRPC, AI-assisted testing.
+Later, optional: Kubernetes (kind) with Chaos Mesh, GraphQL, gRPC, AI-assisted testing,
+billing and invoices.
 
 ## Customisable
 
@@ -50,3 +55,5 @@ Test folders: manual/, postman/, api-tests/, contract/. No secrets in the repo.
 - For each tool: why we use it, whether it is common in industry, what a company might use instead
 - Ask before installing anything, creating a repo, pushing or publishing
 - Be honest publicly: not production scale, what is not covered, built with AI help
+- Public AI wording: the application under test was built with AI assistance; test design, test cases
+  and automation are my own work. Keep it true: explain and review, but do not write my tests

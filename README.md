@@ -2,7 +2,11 @@
 
 A small payments system for learning API testing: manual, automated and contract testing.
 
-**Status: Stage 0** (setup). One payment service and its database.
+**Status: Stage 1** (manual API testing and SQL checks). One payment service and its database.
+
+- [Requirements](docs/requirements.md): what the API should do
+- [Stage 1 guide](docs/stage-1.md)
+- [Manual testing files](manual/)
 
 ## Run it
 
@@ -46,7 +50,8 @@ Every error looks like this:
 | JPY | 0 | 1048 |
 | KWD | 3 | 1.048 |
 
-Bad amounts are rejected, never rounded. Currencies and maximum amounts are in
+Bad amounts are rejected, never rounded. The processing fee is rounded: see the
+[requirements](docs/requirements.md). Currencies and maximum amounts are in
 [config/currencies.json](config/currencies.json). After editing it, run `docker compose restart payment-service`.
 
 Known limits:
@@ -55,7 +60,17 @@ Known limits:
 - A number with very many decimal places can be rounded by the JSON parser before it is checked.
 - The API cannot know whether a client meant major or minor units.
 
+## Upgrading from Stage 0
+
+The table has new columns and there is no migration tool yet. Run `docker compose down -v`
+(this deletes your local payments), then start again.
+
 ## What this is not
 
 A learning project, not production software. There is no login, idempotency, OpenAPI document,
-database migration tool or automated test suite yet. It is built with AI help.
+database migration tool or automated test suite yet.
+
+## How AI was used
+
+The application under test was built with AI assistance. The test design, test cases and test
+automation are my own work.

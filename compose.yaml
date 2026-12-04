@@ -28,6 +28,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: ${POSTGRES_DB}
       CURRENCIES_FILE: /app/config/currencies.json
+      FEES_FILE: /app/config/fees.json
     ports:
       - "127.0.0.1:${PAYMENT_PORT:-3100}:3000"
     volumes:
