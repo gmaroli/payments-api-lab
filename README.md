@@ -6,6 +6,7 @@ A small payments system for learning API testing: manual, automated and contract
 
 - [Requirements](docs/requirements.md): what the API should do
 - [Stage 1 guide](docs/stage-1.md)
+- API documentation: http://localhost:3100/docs when running (OpenAPI file at `/docs/json`)
 - [Manual testing files](manual/)
 
 ## Run it
@@ -67,7 +68,7 @@ The table has new columns and there is no migration tool yet. Run `docker compos
 
 ## What this is not
 
-A learning project, not production software. There is no login, idempotency, OpenAPI document,
+A learning project, not production software. There is no login, idempotency,
 database migration tool or automated test suite yet.
 
 ## How AI was used

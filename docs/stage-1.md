@@ -25,6 +25,19 @@ A response has a **status code**, **headers** and a **body**. Check all three.
 | 415 | Content type not supported |
 | 500 / 503 | The server failed / is unavailable |
 
+## Postman and the API specification
+
+The service publishes its own documentation:
+
+- Browse it: http://localhost:3100/docs
+- OpenAPI file: http://localhost:3100/docs/json
+
+In Postman choose **Import**, paste the OpenAPI file URL and import it as a collection.
+Check that the collection's `baseUrl` is `http://localhost:3100`.
+
+The document is generated from the code, so it shows what the service is built to accept,
+not what was agreed. Compare it with the [requirements](requirements.md) and report differences.
+
 ## curl
 
 ```bash

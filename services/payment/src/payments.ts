@@ -3,6 +3,7 @@ import { currencies, feeBasisPoints } from './config.js';
 import { pool } from './db.js';
 import { ApiError } from './errors.js';
 import { calculateFee } from './fee.js';
+import { errorResponse, paymentResponse } from './openapi.js';
 
 type NewPayment = { amount: number; currency: string; reference?: string };
 
@@ -17,13 +18,25 @@ type PaymentRow = {
   created_at: Date;
 };
 
+const maximums = Object.entries(currencies)
+  .map(([code, { maxAmount }]) => `${code} ${maxAmount}`)
+  .join(', ');
+
 const createSchema = {
+  summary: 'Create a payment',
+  response: {
+    201: paymentResponse('Payment created'),
+    400: errorResponse('The request is not valid'),
+    413: errorResponse('Body too large'),
+    415: errorResponse('Content type not supported'),
+    500: errorResponse('Server error'),
+  },
   body: {
     type: 'object',
     required: ['amount', 'currency'],
     additionalProperties: false,
     properties: {
-      amount: { type: 'integer', minimum: 1 },
+      amount: { type: 'integer', minimum: 1, description: `Minor units. Maximum: ${maximums}` },
       currency: { type: 'string', enum: Object.keys(currencies) },
       reference: { type: 'string', minLength: 1, maxLength: 50 },
     },
@@ -31,6 +44,13 @@ const createSchema = {
 };
 
 const getSchema = {
+  summary: 'Get a payment',
+  response: {
+    200: paymentResponse('The payment'),
+    400: errorResponse('The ID is not a UUID'),
+    404: errorResponse('No payment with that ID'),
+    500: errorResponse('Server error'),
+  },
   params: {
     type: 'object',
     properties: { id: { type: 'string', format: 'uuid' } },

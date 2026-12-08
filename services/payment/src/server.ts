@@ -2,7 +2,7 @@ import { buildApp } from './app.js';
 import { port } from './config.js';
 import { createSchema, pool } from './db.js';
 
-const app = buildApp();
+const app = await buildApp();
 
 // Without this, an idle connection dropping (database restart) would crash the service.
 pool.on('error', (error) => app.log.error(error));

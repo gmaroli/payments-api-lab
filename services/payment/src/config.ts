@@ -9,6 +9,8 @@ function required(name: string): string {
 }
 
 export const port = Number(required('PORT'));
+// The address clients use, shown in the OpenAPI document.
+export const publicUrl = required('PUBLIC_URL');
 
 // The fee rate in basis points: 290 means 2.9%.
 export const feeBasisPoints: number = JSON.parse(readFileSync(required('FEES_FILE'), 'utf8')).rateBasisPoints;
