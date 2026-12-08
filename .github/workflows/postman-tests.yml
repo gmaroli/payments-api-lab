@@ -9,25 +9,47 @@ on:
 permissions:
   contents: read
 
+env:
+  COLLECTION: postman/payment-service.postman_collection.json
+
 jobs:
   postman:
+    name: API tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Get the code
+        uses: actions/checkout@v7
 
-      - name: Start the services
-        run: |
-          cp .env.example .env
-          docker compose up --build -d --wait
+      - name: Create the config file
+        run: cp .env.example .env
+
+      - name: Build the payment service
+        run: docker compose build
+
+      - name: Start the service and database
+        id: start
+        run: docker compose up -d --wait
 
       - name: Install the Postman CLI
+        id: cli
         run: |
           curl -fsSL "https://dl-cli.pstmn.io/install/unix.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run the Postman collection
-        run: postman collection run postman/payment-service.postman_collection.json
+      # One step per Postman folder. A new folder needs a new step here, or CI will not run it.
+      # The "if" lets each group run even when an earlier group of tests has failed.
+      - name: "Tests: health check"
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.cli.outcome == 'success' }}
+        run: postman collection run "$COLLECTION" -i health
+
+      - name: "Tests: create and get payment"
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.cli.outcome == 'success' }}
+        run: postman collection run "$COLLECTION" -i payments
+
+      - name: "Tests: processing fees"
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.cli.outcome == 'success' }}
+        run: postman collection run "$COLLECTION" -i fees
 
       - name: Show service logs if something failed
         if: failure()
