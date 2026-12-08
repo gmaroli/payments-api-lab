@@ -543,6 +543,91 @@
               ]
             }
           ]
+        },
+        {
+          "name": "fees",
+          "item": [
+            {
+              "name": "Create a Payment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 201\", () =>{",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(`Fee for ${pm.variables.get(\"amount\")}`, () => {",
+                      "      pm.expect(pm.response.json().feeAmount).to.equal(pm.variables.get(\"fee\"));",
+                      "  });",
+                      "",
+                      "  pm.test(`Net amount for ${pm.variables.get(\"amount\")}`, () => {",
+                      "      pm.expect(pm.response.json().netAmount).to.equal(pm.variables.get(\"net\"));",
+                      "  });",
+                      "",
+                      "const next = (pm.variables.get(\"row\") || 0) + 1;",
+                      "if (next < pm.variables.get(\"total\")) {",
+                      "    pm.variables.set(\"row\", next);",
+                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "  }",
+                      ""
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const rows = [",
+                      "    { amount: 1048, fee: 30, net: 1018 },",
+                      "    { amount: 1000, fee: 29, net: 971 },",
+                      "    { amount: 1030,  fee: 30, net: 1000 },",
+                      "    { amount: 500, fee: 15, net: 485 },",
+                      "    {amount: 1500, fee: 44, net: 1456 },",
+                      "    { amount: 17, fee: 0, net: 17 },",
+                      "    { amount: 18, fee: 1, net: 17 },",
+                      "    { amount: 1, fee: 0, net: 1 },",
+                      "    { amount: 100000000, fee: 2900000, net: 97100000 },",
+                      "  ];",
+                      "",
+                      "const i = pm.variables.get(\"row\") || 0;",
+                      "pm.variables.set(\"total\", rows.length);",
+                      "pm.variables.set(\"amount\", rows[i].amount);",
+                      "pm.variables.set(\"fee\", rows[i].fee);",
+                      "pm.variables.set(\"net\", rows[i].net);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": {{amount}},\n  \"currency\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },
