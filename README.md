@@ -2,7 +2,7 @@
 
 A small payments system for learning API testing: manual, automated and contract testing.
 
-**Status: Stage 1** (manual API testing and SQL checks). One payment service and its database.
+**Status: Stage 2** (Postman tests, run locally and in CI). One payment service and its database.
 
 - [Requirements](docs/requirements.md): what the API should do
 - [Stage 1 guide](docs/stage-1.md)
@@ -23,6 +23,16 @@ Stop with `docker compose down`. Add `-v` to also delete the database data.
 
 If a port is already taken, change `PAYMENT_PORT` or `DB_PORT` in `.env`.
 If you change `PAYMENT_PORT`, run the script as `BASE_URL=http://localhost:<port> ./scripts/same-request.sh`.
+
+## Postman tests
+
+With the services running and the [Postman CLI](https://learning.postman.com/docs/postman-cli/postman-cli-installation) installed:
+
+```bash
+postman collection run postman/payment-service.postman_collection.json
+```
+
+GitHub Actions runs the same command on every push to `main` and on pull requests.
 
 ## API
 

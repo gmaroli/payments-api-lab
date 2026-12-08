@@ -548,7 +548,7 @@
           "name": "fees",
           "item": [
             {
-              "name": "Create a Payment",
+              "name": "Calculate fee",
               "event": [
                 {
                   "listen": "test",

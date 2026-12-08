@@ -1,0 +1,34 @@
+name: Postman tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the services
+        run: |
+          cp .env.example .env
+          docker compose up --build -d --wait
+
+      - name: Install the Postman CLI
+        run: |
+          curl -fsSL "https://dl-cli.pstmn.io/install/unix.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run the Postman collection
+        run: postman collection run postman/payment-service.postman_collection.json
+
+      - name: Show service logs if something failed
+        if: failure()
+        run: docker compose logs
