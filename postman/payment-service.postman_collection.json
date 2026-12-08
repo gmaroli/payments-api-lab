@@ -27,9 +27,13 @@
                           "    pm.response.to.have.status(200)",
                           "});",
                           "",
-                          "pm.test(\"The id matches the id from the post payment\", () => {",
-                          "    pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get(\"payment_id\"));",
+                          "pm.test(\"payment_id was saved by Create\", () => {",
+                          "      pm.expect(pm.collectionVariables.get(\"payment_id\")).to.be.a(\"string\").and.not.empty;",
                           "});",
+                          "",
+                          " pm.test(\"The id matches the id from the post payment\", () => {",
+                          "      pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get(\"payment_id\"));",
+                          "  });",
                           "",
                           "pm.test(\"Amount, fee, currency and net amount matches\", () =>{",
                           "    const jsonData = pm.response.json();",
@@ -37,7 +41,7 @@
                           "    pm.expect(jsonData.feeAmount).to.equal(30);",
                           "    pm.expect(jsonData.currency).to.equal(\"USD\");",
                           "    pm.expect(jsonData.netAmount).to.equal(1018);",
-                          "}) ",
+                          "}) ;",
                           ""
                         ]
                       }
@@ -256,10 +260,19 @@
                       "    pm.response.to.have.header(\"Location\");",
                       "});",
                       "",
-                      "if (pm.response.code === 201){",
-                      "pm.collectionVariables.set(\"payment_id\", pm.response.json().id)",
+                      "if (pm.response.code === 201){   ",
+                      "    pm.collectionVariables.set(\"payment_id\", pm.response.json().id)",
                       "};",
                       ""
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.unset(\"payment_id\");"
                     ]
                   }
                 }
