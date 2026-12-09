@@ -36,67 +36,7 @@
                       "",
                       "if (pm.response.code === 201) {",
                       "    pm.collectionVariables.set(\"payment_id\", pm.response.json().id)",
-                      "};",
-                      "",
-                      "",
-                      "const schema = {",
-                      "    \"type\": \"object\",",
-                      "    \"required\": [",
-                      "        \"id\",",
-                      "        \"amount\",",
-                      "        \"feeAmount\",",
-                      "        \"netAmount\",",
-                      "        \"currency\",",
-                      "        \"currencyDecimals\",",
-                      "        \"reference\",",
-                      "        \"status\",",
-                      "        \"createdAt\",",
-                      "    ],",
-                      "    \"additionalProperties\": false,",
-                      "    \"properties\": {",
-                      "        \"id\": {",
-                      "            \"type\": \"string\",",
-                      "            \"format\": \"uuid\"",
-                      "        },",
-                      "        \"amount\": {",
-                      "            \"type\": \"integer\",",
-                      "        },",
-                      "        \"feeAmount\": {",
-                      "            \"type\": \"integer\",",
-                      "",
-                      "        },",
-                      "        \"netAmount\": {",
-                      "            \"type\": \"integer\",",
-                      "        },",
-                      "        \"currency\": {",
-                      "            \"type\": \"string\"",
-                      "        },",
-                      "        \"currencyDecimals\": {",
-                      "            \"type\": [",
-                      "                \"integer\",",
-                      "                \"null\"",
-                      "            ]",
-                      "        },",
-                      "        \"reference\": {",
-                      "            \"type\": [",
-                      "                \"string\",",
-                      "                \"null\"",
-                      "            ]",
-                      "        },",
-                      "        \"status\": {",
-                      "            \"type\": \"string\"",
-                      "        },",
-                      "        \"createdAt\": {",
-                      "            \"type\": \"string\",",
-                      "            \"format\": \"date-time\"",
-                      "        }",
-                      "    }",
-                      "};",
-                      "",
-                      "",
-                      "pm.test(\"Response matches the schema\", () => {",
-                      "    pm.response.to.have.jsonSchema(schema);",
-                      "});"
+                      "};"
                     ]
                   }
                 },
@@ -390,25 +330,25 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status code is 200\", () =>{",
+                      "pm.test(\"Status code is 200\", () => {",
                       "    pm.response.to.have.status(200)",
                       "});",
                       "",
                       "pm.test(\"payment_id was saved by Create\", () => {",
-                      "      pm.expect(pm.collectionVariables.get(\"payment_id\")).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(pm.collectionVariables.get(\"payment_id\")).to.be.a(\"string\").and.not.empty;",
                       "});",
                       "",
-                      " pm.test(\"The id matches the id from the post payment\", () => {",
-                      "      pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get(\"payment_id\"));",
-                      "  });",
+                      "pm.test(\"The id matches the id from the post payment\", () => {",
+                      "    pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get(\"payment_id\"));",
+                      "});",
                       "",
-                      "pm.test(\"Amount, fee, currency and net amount matches\", () =>{",
+                      "pm.test(\"Amount, fee, currency and net amount matches\", () => {",
                       "    const jsonData = pm.response.json();",
                       "    pm.expect(jsonData.amount).to.equal(1048);",
                       "    pm.expect(jsonData.feeAmount).to.equal(30);",
                       "    pm.expect(jsonData.currency).to.equal(\"USD\");",
                       "    pm.expect(jsonData.netAmount).to.equal(1018);",
-                      "}) ;",
+                      "});",
                       ""
                     ]
                   }
@@ -603,6 +543,72 @@
                 }
               ]
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const paymentSchema = {",
+                  "    \"type\": \"object\",",
+                  "    \"required\": [",
+                  "        \"id\",",
+                  "        \"amount\",",
+                  "        \"feeAmount\",",
+                  "        \"netAmount\",",
+                  "        \"currency\",",
+                  "        \"currencyDecimals\",",
+                  "        \"reference\",",
+                  "        \"status\",",
+                  "        \"createdAt\"",
+                  "    ],",
+                  "    \"additionalProperties\": false,",
+                  "    \"properties\": {",
+                  "        \"id\": {",
+                  "            \"type\": \"string\",",
+                  "            \"format\": \"uuid\"",
+                  "        },",
+                  "        \"amount\": {",
+                  "            \"type\": \"integer\",",
+                  "        },",
+                  "        \"feeAmount\": {",
+                  "            \"type\": \"integer\",",
+                  "        },",
+                  "        \"netAmount\": {",
+                  "            \"type\": \"integer\",",
+                  "        },",
+                  "        \"currency\": {",
+                  "            \"type\": \"string\"",
+                  "        },",
+                  "        \"currencyDecimals\": {",
+                  "            \"type\": [",
+                  "                \"integer\",",
+                  "                \"null\"",
+                  "            ]",
+                  "        },",
+                  "        \"reference\": {",
+                  "            \"type\": [",
+                  "                \"string\",",
+                  "                \"null\"",
+                  "            ]",
+                  "        },",
+                  "        \"status\": {",
+                  "            \"type\": \"string\"",
+                  "        },",
+                  "        \"createdAt\": {",
+                  "            \"type\": \"string\",",
+                  "            \"format\": \"date-time\"",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  " pm.test(\"Response matches the payment schema\", () => {",
+                  "      pm.response.to.have.jsonSchema(paymentSchema);",
+                  "  });"
+                ]
+              }
+            }
           ]
         },
         {
@@ -687,6 +693,319 @@
                 }
               },
               "response": []
+            }
+          ]
+        },
+        {
+          "name": "negative",
+          "item": [
+            {
+              "name": "Zero Amount",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response status code is 400\", () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                      "    pm.expect(error.details.map(d => d.field)).to.include(\"amount\");",
+                      "",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"amount\": 0,\n    \"currency\": \"USD\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing Currency",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response has status code 400\", () =>{",
+                      "    pm.response.to.have.status(400);",
+                      "})",
+                      "",
+                      "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.eql(\"VALIDATION_ERROR\");",
+                      "    pm.expect(error.details.map(d => d.field)).to.include(\"currency\");",
+                      "    pm.expect(error.details.map(d => d.message)).to.include(\"must have required property 'currency'\")",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"amount\": 100\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Blank Currency field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response has status code 400\", () =>{",
+                      "    pm.response.to.have.status(400);",
+                      "})",
+                      "",
+                      "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.eql(\"VALIDATION_ERROR\");",
+                      "    pm.expect(error.details.map(d => d.field)).to.include(\"currency\");",
+                      "    pm.expect(error.details.map(d => d.message)).to.include(\"must be equal to one of the allowed values\")",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"amount\": 100,\n    \"currency\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown Payment Id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response has status code 400\", () =>{",
+                      "    pm.response.to.have.status(404);",
+                      "})",
+                      "",
+                      "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.eql(\"PAYMENT_NOT_FOUND\");",
+                      "    pm.expect(error.message).to.eql(\"No payment with that ID\");",
+                      "    pm.expect(error.details).is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments/00000000-0000-0000-0000-000000000000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments",
+                    "00000000-0000-0000-0000-000000000000"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Wrong Content Type",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response status code is 415\", () => {",
+                      "    pm.response.to.have.status(415);",
+                      "});",
+                      "",
+                      "pm.test(\"Error code is UNSUPPORTED_MEDIA_TYPE\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.equal(\"UNSUPPORTED_MEDIA_TYPE\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "\"any text\"",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Null Character",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Response status code is 400\", () => {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Error code is VALIDATION_ERROR\", () => {",
+                      "    const { error } = pm.response.json();",
+                      "    pm.expect(error.code).to.equal(\"VALIDATION_ERROR\");",
+                      "    pm.expect(error.details.map(d => d.field)).to.include(\"reference\");",
+                      "",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"amount\": 100,\n    \"currency\": \"USD\",\n    \"reference\": \"a\\u0000b\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/v1/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "payments"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const errorSchema = {",
+                  "      type: \"object\",",
+                  "      required: [\"error\"],",
+                  "      additionalProperties: false,",
+                  "      properties: {",
+                  "          error: {",
+                  "              type: \"object\",",
+                  "              required: [\"code\", \"message\", \"details\", \"traceId\"],",
+                  "              additionalProperties: false,",
+                  "              properties: {",
+                  "                  code: { type: \"string\" },",
+                  "                  message: { type: \"string\" },",
+                  "                  details: { type: \"array\" },",
+                  "                  traceId: { type: \"string\" }",
+                  "              }",
+                  "          }",
+                  "      }",
+                  "  };",
+                  "",
+                  "  pm.test(\"Response matches the error schema\", () => {",
+                  "      pm.response.to.have.jsonSchema(errorSchema);",
+                  "  });",
+                  "",
+                  "  pm.test(\"traceId matches the x-request-id header\", () => {",
+                  "      pm.expect(pm.response.json().error.traceId).to.equal(pm.response.headers.get(\"x-request-id\"));",
+                  "  });"
+                ]
+              }
             }
           ]
         }

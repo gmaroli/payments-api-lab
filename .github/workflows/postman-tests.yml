@@ -51,6 +51,10 @@ jobs:
         if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.cli.outcome == 'success' }}
         run: postman collection run "$COLLECTION" -i fees
 
+      - name: "Tests: negative cases"
+        if: ${{ !cancelled() && steps.start.outcome == 'success' && steps.cli.outcome == 'success' }}
+        run: postman collection run "$COLLECTION" -i negative
+
       - name: Show service logs if something failed
         if: failure()
         run: docker compose logs
