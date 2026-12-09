@@ -848,7 +848,7 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Response has status code 400\", () =>{",
+                      "pm.test(\"Response has status code 404\", () =>{",
                       "    pm.response.to.have.status(404);",
                       "})",
                       "",

@@ -38,7 +38,8 @@ const createSchema = {
     properties: {
       amount: { type: 'integer', minimum: 1, description: `Minor units. Maximum: ${maximums}` },
       currency: { type: 'string', enum: Object.keys(currencies) },
-      reference: { type: 'string', minLength: 1, maxLength: 50 },
+      // PostgreSQL cannot store the null character, so reject it here instead of failing on insert.
+      reference: { type: 'string', minLength: 1, maxLength: 50, pattern: '^[^\\u0000]*$' },
     },
   },
 };

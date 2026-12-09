@@ -26,6 +26,9 @@ export async function buildApp() {
     reply.header('x-request-id', request.id);
   });
 
+  // Only JSON is accepted. Without this, Fastify also reads text/plain and answers 400 instead of 415.
+  app.removeContentTypeParser('text/plain');
+
   registerErrorHandling(app);
 
   // Must be registered before the routes, so that it can see them.
