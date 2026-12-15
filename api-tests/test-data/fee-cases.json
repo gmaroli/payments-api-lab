@@ -1,0 +1,86 @@
+[
+  {
+    "name": "no rounding needed",
+    "amount": 1000,
+    "currency": "USD",
+    "fee": 29,
+    "net": 971
+  },
+  {
+    "name": "rounds down",
+    "amount": 1048,
+    "currency": "USD",
+    "fee": 30,
+    "net": 1018
+  },
+  {
+    "name": "rounds up",
+    "amount": 1030,
+    "currency": "USD",
+    "fee": 30,
+    "net": 1000
+  },
+  {
+    "name": "half-way rounds up (14.5)",
+    "amount": 500,
+    "currency": "USD",
+    "fee": 15,
+    "net": 485
+  },
+  {
+    "name": "half-way rounds up (43.5)",
+    "amount": 1500,
+    "currency": "USD",
+    "fee": 44,
+    "net": 1456
+  },
+  {
+    "name": "largest amount with no fee",
+    "amount": 17,
+    "currency": "USD",
+    "fee": 0,
+    "net": 17
+  },
+  {
+    "name": "smallest amount with a fee",
+    "amount": 18,
+    "currency": "USD",
+    "fee": 1,
+    "net": 17
+  },
+  {
+    "name": "smallest allowed amount",
+    "amount": 1,
+    "currency": "USD",
+    "fee": 0,
+    "net": 1
+  },
+  {
+    "name": "largest USD amount",
+    "amount": 100000000,
+    "currency": "USD",
+    "fee": 2900000,
+    "net": 97100000
+  },
+  {
+    "name": "JPY has no decimals",
+    "amount": 1000,
+    "currency": "JPY",
+    "fee": 29,
+    "net": 971
+  },
+  {
+    "name": "KWD has three decimals",
+    "amount": 1000,
+    "currency": "KWD",
+    "fee": 29,
+    "net": 971
+  },
+  {
+    "name": "EUR behaves like USD",
+    "amount": 1048,
+    "currency": "EUR",
+    "fee": 30,
+    "net": 1018
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "local": {
+    "baseUrl": "http://localhost:3100",
+    "db": {
+      "host": "localhost",
+      "port": 5433,
+      "user": "lab",
+      "database": "payments"
+    },
+    "wiremockUrl": "http://localhost:8081"
+  }
+}
