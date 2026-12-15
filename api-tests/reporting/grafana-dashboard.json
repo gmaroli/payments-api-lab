@@ -14,7 +14,7 @@
   "timezone": "browser",
   "schemaVersion": 39,
   "time": {
-    "from": "now-14d",
+    "from": "now-7d",
     "to": "now"
   },
   "refresh": "",
@@ -39,8 +39,8 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_run_pass_rate{source=\"ci\"}[26h])",
-          "legendFormat": "",
+          "expr": "min(last_over_time(playwright_run_pass_rate{source=\"ci\"}[26h]))",
+          "legendFormat": "pass rate",
           "refId": "A",
           "instant": true,
           "range": false
@@ -98,8 +98,8 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_run_failed{source=\"ci\"}[26h])",
-          "legendFormat": "",
+          "expr": "max(last_over_time(playwright_run_failed{source=\"ci\"}[26h]))",
+          "legendFormat": "failed",
           "refId": "A",
           "instant": true,
           "range": false
@@ -151,7 +151,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_run_tests_total{source=\"ci\"}[26h])",
+          "expr": "max(last_over_time(playwright_run_tests_total{source=\"ci\"}[26h]))",
           "legendFormat": "tests",
           "refId": "A",
           "instant": true,
@@ -162,7 +162,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_run_duration_ms{source=\"ci\"}[26h])/1000",
+          "expr": "max(last_over_time(playwright_run_duration_ms{source=\"ci\"}[26h]))/1000",
           "legendFormat": "seconds",
           "refId": "B",
           "instant": true,
@@ -196,7 +196,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "last_over_time(playwright_run_pass_rate{source=\"ci\"}[26h])",
-          "legendFormat": "pass rate",
+          "legendFormat": "{{trigger}}",
           "refId": "A",
           "instant": false,
           "range": true
@@ -237,7 +237,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "last_over_time(playwright_run_passed{source=\"ci\"}[26h])",
-          "legendFormat": "passed",
+          "legendFormat": "passed ({{trigger}})",
           "refId": "A",
           "instant": false,
           "range": true
@@ -248,7 +248,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "last_over_time(playwright_run_failed{source=\"ci\"}[26h])",
-          "legendFormat": "failed",
+          "legendFormat": "failed ({{trigger}})",
           "refId": "B",
           "instant": false,
           "range": true
@@ -267,8 +267,8 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "failed"
+              "id": "byRegexp",
+              "options": "failed.*"
             },
             "properties": [
               {
@@ -282,8 +282,8 @@
           },
           {
             "matcher": {
-              "id": "byName",
-              "options": "passed"
+              "id": "byRegexp",
+              "options": "passed.*"
             },
             "properties": [
               {
@@ -318,7 +318,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_tag_pass_rate{source=\"ci\"}[26h])",
+          "expr": "min by (tag) (last_over_time(playwright_tag_pass_rate{source=\"ci\"}[26h]))",
           "legendFormat": "{{tag}}",
           "refId": "A",
           "instant": false,
@@ -358,7 +358,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "last_over_time(playwright_run_duration_ms{source=\"ci\"}[26h])/1000",
-          "legendFormat": "duration",
+          "legendFormat": "{{trigger}}",
           "refId": "A",
           "instant": false,
           "range": true
@@ -395,7 +395,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_test_passed{source=\"ci\"}[26h]) == 0",
+          "expr": "min by (file, test) (last_over_time(playwright_test_passed{source=\"ci\"}[26h])) == 0",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -440,7 +440,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "last_over_time(playwright_test_flaky{source=\"ci\"}[26h]) == 1",
+          "expr": "max by (file, test) (last_over_time(playwright_test_flaky{source=\"ci\"}[26h])) == 1",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -485,7 +485,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "topk(10, last_over_time(playwright_test_duration_ms{source=\"ci\"}[26h]))",
+          "expr": "topk(10, max by (file, test) (last_over_time(playwright_test_duration_ms{source=\"ci\"}[26h])))",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
