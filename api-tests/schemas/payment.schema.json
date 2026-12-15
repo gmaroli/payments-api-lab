@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "required": [
+    "id",
+    "amount",
+    "feeAmount",
+    "netAmount",
+    "currency",
+    "currencyDecimals",
+    "reference",
+    "status",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "amount": { "type": "integer", "minimum": 1 },
+    "feeAmount": { "type": "integer", "minimum": 0 },
+    "netAmount": { "type": "integer", "minimum": 0 },
+    "currency": { "enum": ["USD", "EUR", "GBP", "INR", "JPY", "KWD"] },
+    "currencyDecimals": { "enum": [0, 2, 3] },
+    "reference": { "type": ["string", "null"], "maxLength": 50 },
+    "status": { "enum": ["CREATED"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

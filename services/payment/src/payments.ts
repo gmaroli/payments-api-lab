@@ -3,6 +3,7 @@ import { currencies, feeBasisPoints } from './config.js';
 import { pool } from './db.js';
 import { ApiError } from './errors.js';
 import { calculateFee } from './fee.js';
+import { checkFraud } from './fraud.js';
 import { errorResponse, paymentResponse } from './openapi.js';
 
 type NewPayment = { amount: number; currency: string; reference?: string };
@@ -29,6 +30,9 @@ const createSchema = {
     400: errorResponse('The request is not valid'),
     413: errorResponse('Body too large'),
     415: errorResponse('Content type not supported'),
+    422: errorResponse('Declined by the fraud check'),
+    502: errorResponse('The fraud check failed'),
+    504: errorResponse('The fraud check timed out'),
     500: errorResponse('Server error'),
   },
   body: {
@@ -84,6 +88,9 @@ export function registerPaymentRoutes(app: FastifyInstance): void {
         { field: 'amount', message: `must be <= ${maxAmount} for ${currency}` },
       ]);
     }
+
+    // Only valid requests reach the fraud service. A declined payment is not stored.
+    await checkFraud({ amount, currency, ...(reference === undefined ? {} : { reference }) }, request.id);
 
     const fee = calculateFee(amount, feeBasisPoints);
     const { rows } = await pool.query<PaymentRow>(

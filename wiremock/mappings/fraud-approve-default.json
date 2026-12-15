@@ -1,0 +1,10 @@
+{
+  "name": "Fraud check: approve by default",
+  "priority": 10,
+  "request": { "method": "POST", "url": "/fraud/check" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "decision": "approve" }
+  }
+}

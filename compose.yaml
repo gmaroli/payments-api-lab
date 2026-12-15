@@ -30,6 +30,8 @@ services:
       PGDATABASE: ${POSTGRES_DB}
       CURRENCIES_FILE: /app/config/currencies.json
       FEES_FILE: /app/config/fees.json
+      FRAUD_URL: http://fraud-mock:8080
+      FRAUD_TIMEOUT_MS: ${FRAUD_TIMEOUT_MS:-1000}
     ports:
       - "127.0.0.1:${PAYMENT_PORT:-3100}:3000"
     volumes:
@@ -37,11 +39,26 @@ services:
     depends_on:
       payment-db:
         condition: service_healthy
+      fraud-mock:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Stands in for the fraud service. The default answer is "approve"; tests change it through the admin API.
+  fraud-mock:
+    image: wiremock/wiremock:3.13.1
+    ports:
+      - "127.0.0.1:${WIREMOCK_PORT:-8081}:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8080/__admin/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
 volumes:
   payment-db-data:

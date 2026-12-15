@@ -1,0 +1,73 @@
+name: Playwright tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: Playwright API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api-tests
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api-tests/package-lock.json
+
+      - name: Install the test dependencies
+        run: npm ci
+
+      # Cheap checks first: they fail in seconds, before the service is built.
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Create the config files
+        run: |
+          cp ../.env.example ../.env
+          cp .env.example .env
+
+      - name: Build the payment service
+        working-directory: .
+        run: docker compose build
+
+      - name: Start the service and database
+        working-directory: .
+        run: docker compose up -d --wait
+
+      # Playwright's request fixture needs no browsers, so there is no "playwright install" step.
+      - name: Run the API tests
+        run: npx playwright test
+
+      # Uploaded even when tests fail, which is when the report matters most.
+      - name: Upload the HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: api-tests/playwright-report/
+          retention-days: 14
+
+      - name: Show service logs if something failed
+        if: failure()
+        working-directory: .
+        run: docker compose logs
