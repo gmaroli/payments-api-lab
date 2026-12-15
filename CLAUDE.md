@@ -2,7 +2,7 @@
 
 ## Goal
 
-I want to learn and demonstrate end-to-end API testing, manual and automated, plus contract testing.
+I want to learn and demonstrate end-to-end API testing, manual and automated.
 Small stages, simple explanations, a framework others can easily customise. I will share it on LinkedIn.
 I am an experienced QA engineer and feel weaker in API testing.
 
@@ -31,8 +31,9 @@ and a `customers` table in Stage 5, together with login.
    Done when the same request works in both places
 1. Manual API testing and SQL checks
 2. Postman, including running the collection in CI with the Postman CLI
-3. Playwright framework, schema testing, mocking (WireMock)
-4. Contract testing with Pact (REST, then messages). First LinkedIn post
+3. Playwright framework, schema testing, mocking (WireMock). First LinkedIn post
+4. Contract testing with Pact: skipped. The services live in one repo and have one owner, so there is little to protect.
+   Revisit it if the services are ever split between teams
 5. Security (OWASP API Security Top 10)
 6. Events, webhooks, resilience (stop containers with Docker)
 7. Performance (k6), on my own machine or codespace
@@ -44,7 +45,7 @@ billing and invoices.
 ## Customisable
 
 URLs, credentials and environments live in config files. One client file per endpoint.
-Test folders: manual/, postman/, api-tests/, contract/. No secrets in the repo.
+Test folders: manual/, postman/, api-tests/. No secrets in the repo.
 
 ## How to work with me
 

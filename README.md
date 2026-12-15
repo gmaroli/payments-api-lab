@@ -1,6 +1,6 @@
 # Payments API Testing Lab
 
-A small payments system for learning API testing: manual, automated and contract testing.
+A small payments system for learning API testing: manual and automated testing.
 
 **Status: Stage 3** (Playwright API tests, schema checks, mocking with WireMock; run locally and in CI). One payment service, its database, and a mock fraud service.
 
@@ -97,7 +97,7 @@ The table has new columns and there is no migration tool yet. Run `docker compos
 
 ## What this is not
 
-A learning project, not production software. There is no login, idempotency or
+A learning project, not production software. Contract testing (Pact) is not covered: the services are in one repo with one owner. There is no login, idempotency or
 database migration tool yet. The fraud service is a WireMock stand-in, not a real service.
 
 ## How AI was used
