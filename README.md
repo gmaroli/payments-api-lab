@@ -2,10 +2,11 @@
 
 A small payments system for learning API testing: manual, automated and contract testing.
 
-**Status: Stage 2** (Postman tests, run locally and in CI). One payment service and its database.
+**Status: Stage 3** (Playwright API tests, schema checks, mocking with WireMock; run locally and in CI). One payment service, its database, and a mock fraud service.
 
 - [Requirements](docs/requirements.md): what the API should do
 - [Stage 1 guide](docs/stage-1.md)
+- [Stage 3 guide](docs/stage-3.md): the Playwright framework
 - API documentation: http://localhost:3100/docs when running (OpenAPI file at `/docs/json`)
 - [Manual testing files](manual/)
 
@@ -19,9 +20,11 @@ docker compose up --build -d --wait
 ./scripts/same-request.sh
 ```
 
+This starts three containers: the payment service, its database and `fraud-mock` (WireMock, http://localhost:8081).
+
 Stop with `docker compose down`. Add `-v` to also delete the database data.
 
-If a port is already taken, change `PAYMENT_PORT` or `DB_PORT` in `.env`.
+If a port is already taken, change `PAYMENT_PORT`, `DB_PORT` or `WIREMOCK_PORT` in `.env`.
 If you change `PAYMENT_PORT`, run the script as `BASE_URL=http://localhost:<port> ./scripts/same-request.sh`.
 
 ## Postman tests
@@ -34,11 +37,27 @@ postman collection run postman/payment-service.postman_collection.json
 
 GitHub Actions runs the same command on every push to `main` and on pull requests.
 
+## Playwright tests
+
+The automated suite is in [api-tests/](api-tests/). With the services running:
+
+```bash
+cd api-tests
+cp .env.example .env              # first time only
+npm ci                            # first time only
+npx playwright test               # everything
+npm run test:smoke                # a few quick checks
+npx playwright show-report        # open the HTML report
+```
+
+More in the [Stage 3 guide](docs/stage-3.md). GitHub Actions runs the suite on every push to `main` and on
+pull requests, and keeps the HTML report as a download.
+
 ## API
 
 | Request | Success | Errors |
 |---|---|---|
-| `POST /v1/payments` | 201 | 400, 413, 415 |
+| `POST /v1/payments` | 201 | 400, 413, 415, 422 (declined), 502/504 (fraud check) |
 | `GET /v1/payments/{id}` | 200 | 400 (not a UUID), 404 |
 | `GET /health` | 200 | 503 (database down) |
 
@@ -78,8 +97,8 @@ The table has new columns and there is no migration tool yet. Run `docker compos
 
 ## What this is not
 
-A learning project, not production software. There is no login, idempotency,
-database migration tool or automated test suite yet.
+A learning project, not production software. There is no login, idempotency or
+database migration tool yet. The fraud service is a WireMock stand-in, not a real service.
 
 ## How AI was used
 
