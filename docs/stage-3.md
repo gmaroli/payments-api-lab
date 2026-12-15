@@ -71,7 +71,7 @@ pauses them after 60 days without repository activity.
 |---|---|---|---|
 | Playwright Test (API) | One runner for API and UI tests; fixtures, tags, parallel runs and reports built in | Growing fast, mostly for UI; for API, it is chosen when a team already uses it | REST Assured (Java), pytest + requests, SuperTest/Jest, Karate |
 | Ajv | Fast JSON Schema validation | Very common in JavaScript | Zod, Joi, OpenAPI response validators |
-| WireMock | Fakes an HTTP dependency, including errors and delays | Very common, mainly in Java teams | MockServer, Mockoon, Pact stubs (Stage 4) |
+| WireMock | Fakes an HTTP dependency, including errors and delays | Very common, mainly in Java teams | MockServer, Mockoon |
 | Grafana Cloud | Charts the daily results from one metrics store | Common for service metrics. For test results, teams often use Allure TestOps, ReportPortal or Datadog CI Visibility | Those tools, or InfluxDB + Grafana you run yourself |
 | ESLint, Prettier | Catch mistakes and end style arguments | Standard | Biome |
 | `pg` | Check the database directly | Common for data checks | Any SQL client |
@@ -79,7 +79,7 @@ pauses them after 60 days without repository activity.
 ## What is not covered
 
 - Authentication and authorisation: Stage 5.
-- Contract tests: Stage 4.
+- Contract tests: not done. The services share one repo and one owner, so a mock plus the Stage 3 tests is enough here.
 - Load tests: Stage 7. The suite is a functional suite and runs with one worker.
 - A real fraud service. WireMock only proves the payment service handles the answers it is given.
 - Retries: none locally, one in CI. A test that fails and then passes is reported as flaky and shown in the Grafana
