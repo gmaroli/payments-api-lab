@@ -32,6 +32,20 @@ If the service and this page disagree, or this page is unclear, write it up.
 | R13 | An existing ID gets 200 and the same values that create returned |
 | R14 | An unknown ID gets 404. An ID that is not a UUID gets 400        |
 
+## Fraud check
+
+Before storing a payment, the service asks the fraud service (`POST /fraud/check`) with the amount, currency and reference.
+The fraud service answers `{ "decision": "approve" }` or `{ "decision": "decline" }`. Locally, WireMock plays that service.
+
+| ID  | Requirement                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------- |
+| R20 | `approve`: the payment is created as in R8                                                          |
+| R21 | `decline`: 422 with code `PAYMENT_DECLINED`, and nothing is stored                                  |
+| R22 | The fraud service fails (5xx), is unreachable, or gives an unreadable or unknown answer: 502 `FRAUD_CHECK_FAILED`, nothing stored |
+| R23 | The fraud service does not answer within the timeout (1 second locally): 504 `FRAUD_CHECK_TIMEOUT`, nothing stored |
+| R24 | Invalid requests are rejected (R2 to R7) without calling the fraud service                          |
+| R25 | The fraud call carries the same `x-request-id` as the incoming request                              |
+
 ## All requests
 
 | ID  | Requirement                                                                      |

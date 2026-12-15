@@ -22,3 +22,7 @@ if (!Number.isInteger(feeBasisPoints) || feeBasisPoints < 0 || feeBasisPoints > 
 export const currencies: Record<string, Currency> = JSON.parse(
   readFileSync(required('CURRENCIES_FILE'), 'utf8'),
 );
+
+// The fraud service is called before a payment is stored.
+export const fraudUrl = required('FRAUD_URL');
+export const fraudTimeoutMs = Number(process.env.FRAUD_TIMEOUT_MS ?? 2000);
