@@ -7,6 +7,8 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "playwright test --grep @regression",
     "test:no-db": "playwright test --grep-invert @db",
+    "report:push": "node reporting/push-metrics.mts",
+    "report:dry-run": "node reporting/push-metrics.mts --dry-run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

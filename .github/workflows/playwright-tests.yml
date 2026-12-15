@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Every day at 06:00 UTC, on the default branch, so the dashboard has a result even on quiet days.
+  schedule:
+    - cron: "0 6 * * *"
 
 permissions:
   contents: read
@@ -57,6 +60,16 @@ jobs:
       # Playwright's request fixture needs no browsers, so there is no "playwright install" step.
       - name: Run the API tests
         run: npx playwright test
+
+      # Sends the results to Grafana Cloud. Only from main (pull requests would add one-off series and
+      # cannot read the secrets anyway). The script skips the push if the secrets are not set.
+      - name: Send the results to Grafana
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        env:
+          GRAFANA_INFLUX_URL: ${{ secrets.GRAFANA_INFLUX_URL }}
+          GRAFANA_USER: ${{ secrets.GRAFANA_USER }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: npm run report:push
 
       # Uploaded even when tests fail, which is when the report matters most.
       - name: Upload the HTML report
